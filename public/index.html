@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나만의 챗봇 만들기</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="join" id="join" hidden>
+  <form class="card" id="joinForm">
+    <div class="big">🤖</div>
+    <h1>나만의 챗봇 만들기</h1>
+    <p>이름을 쓰고 들어오세요</p>
+    <input class="field" id="joinName" maxlength="12" placeholder="내 이름" autocomplete="off">
+    <button class="btn">들어가기</button>
+    <div class="err" id="joinErr"></div>
+  </form>
+</div>
+
+<div class="shell" id="app" hidden>
+  <header class="top">
+    <h1>🤖 나만의 챗봇 만들기</h1>
+    <span class="s-timer" id="sTimer" hidden>⏱ <b id="sClock"></b></span>
+    <span class="who" id="who"></span>
+  </header>
+  <section class="page" data-page="wait" hidden>
+    <div class="card wait">
+      <div class="big">👋</div>
+      <h2><span id="waitName"></span>, 어서 와요!</h2>
+      <p>곧 시작해요. 선생님 화면을 봐 주세요.</p>
+    </div>
+  </section>
+
+  <section class="page two" data-page="rule" hidden>
+    <div class="card" id="ruleCard">
+      <h2>규칙 챗봇 만들기</h2>
+      <p class="hint">"이 단어가 들어오면 → 이렇게 대답해"를 하나씩 적어 주세요.</p>
+      <div class="ident">
+        <button class="emoji" id="emojiBtn" type="button" aria-label="챗봇 얼굴 고르기"></button>
+        <div style="flex:1"><label class="lab" for="botName">챗봇 이름</label><input class="field" id="botName" maxlength="14" placeholder="예: 급식봇"></div>
+      </div>
+      <div class="emoji-pick" id="emojiPick" hidden></div>
+      <div id="rules"></div>
+      <div class="add-row">
+        <button class="btn rule" id="addRule" type="button">+ 규칙 추가</button>
+        <span class="saved" id="saved"></span>
+      </div>
+      <div style="margin-top:16px">
+        <label class="lab" for="fallback">맞는 규칙이 하나도 없을 때 대답</label>
+        <input class="field" id="fallback" maxlength="200" placeholder="잘 모르겠어요.">
+      </div>
+    </div>
+    <div id="ruleChat"></div>
+  </section>
+
+  <section class="page two" data-page="ai" hidden>
+    <div class="card" id="aiCard">
+      <h2>AI 챗봇 가르치기</h2>
+      <p class="hint">알려 주고 싶은 내용을 한 문장씩 입력하면 AI가 읽고 배워요.</p>
+      <form class="teach" id="teach">
+        <input class="field" id="factIn" maxlength="120" placeholder="예: 우리 반 강아지 이름은 콩이예요." autocomplete="off">
+        <button class="btn ai">가르치기</button>
+      </form>
+      <div class="brain" id="brain">
+        <div class="ico">🧠</div>
+        <div style="flex:1"><span id="brainText"></span><div class="bar"><i id="brainBar"></i></div></div>
+      </div>
+      <ul class="facts" id="facts"></ul>
+    </div>
+    <div id="aiChat"></div>
+  </section>
+
+  <section class="page" data-page="cmp" hidden>
+    <div class="card">
+      <h2>같은 질문, 두 챗봇</h2>
+      <p class="hint">질문 하나를 두 챗봇에게 동시에 보내요. 누가 더 빠르고, 누가 더 잘 대답하나요?</p>
+      <form class="cmp-in" id="cmpForm">
+        <input class="field" id="cmpIn" maxlength="200" placeholder="두 챗봇에게 물어볼 말" autocomplete="off">
+        <button class="btn" id="cmpBtn">물어보기</button>
+      </form>
+      <div class="chips" id="chips"></div>
+      <div class="cmp">
+        <div class="side rule"><h3>📋 규칙 챗봇 <button class="edit-btn" data-edit="rule" type="button">✏️ 규칙 추가하기</button></h3><div class="ans" id="cmpRule">—</div><div class="meta" id="cmpRuleMeta" style="margin:8px 0 0"></div>
+          <div class="time">걸린 시간 <b id="cmpRuleMs">–</b><div class="speed"><i id="cmpRuleBar"></i></div></div></div>
+        <div class="side ai"><h3>🧠 AI 챗봇 <button class="edit-btn" data-edit="ai" type="button">✏️ 문장 더 가르치기</button></h3><div class="ans" id="cmpAi">—</div><div class="meta" id="cmpAiMeta" style="margin:8px 0 0"></div>
+          <div class="time">걸린 시간 <b id="cmpAiMs">–</b><div class="speed"><i id="cmpAiBar"></i></div></div></div>
+      </div>
+      <div class="score">
+        <div><b id="scAsked">0</b><span>AI에게 물어본 횟수</span></div>
+        <div class="secret"><b id="scLearned">0</b><span>배운 문장으로 답한 횟수</span></div>
+        <div class="secret"><b id="scGuess">0</b><span>AI가 지어내서 답한 횟수</span></div>
+      </div>
+      <p class="hint" id="secretHint" style="margin:10px 0 0">🔒 아래 두 숫자는 선생님이 열어 주면 보여요.</p>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="edit" hidden>
+  <div class="panel" style="width:min(640px,100%)">
+    <div class="panel-head"><h2 id="editTitle"></h2><button class="btn" id="editClose" type="button">다 고쳤어요</button></div>
+    <div id="editBody"></div>
+  </div>
+</div>
+
+<div class="pv" id="poll" hidden>
+  <div class="pv-box">
+    <div class="pv-top"><span id="pvRound"></span><b id="pvClock"></b></div>
+    <div class="pv-time"><i id="pvTime"></i></div>
+    <div class="pv-notice" id="pvNotice" hidden></div>
+    <div class="pv-sent" id="pvSent"></div>
+    <div id="pvVote">
+      <p class="pv-q">다음에 올 단어는? <small>눌러서 투표 · 여러 번 눌러도 돼요</small></p>
+      <div class="pv-cands" id="pvCands"></div>
+      <form class="pv-add" id="pvAdd"><input class="field" id="pvWord" maxlength="10" placeholder="새 단어 추가하기" autocomplete="off"><button class="btn ai">추가</button></form>
+      <div class="pv-foot"><span id="pvLeft"></span><span class="err" id="pvErr"></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="focus" id="focus" hidden>
+  <div><div class="eyes" id="focusIco">👀</div><h2 id="focusTitle">잠깐! 선생님을 봐 주세요</h2><p>화면은 곧 다시 열려요</p></div>
+</div>
+
+<script src="common.js"></script>
+<script src="student.js"></script>
+</body>
+</html>

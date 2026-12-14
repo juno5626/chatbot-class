@@ -1,0 +1,8 @@
+{
+  "name": "chatbot-class",
+  "version": "1.0.0",
+  "description": "챗봇 만들기 교실 — rule-based vs data-based chatbot classroom activity",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "private": true
+}

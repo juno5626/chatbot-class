@@ -1,0 +1,17 @@
+[Unit]
+Description=Chatbot classroom Node app
+After=network.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=/opt/chatbot-class
+Environment=PORT=3001
+Environment=NODE_ENV=production
+Environment=DATA_FILE=/var/lib/chatbot-class/data.json
+ExecStart=/usr/bin/node /opt/chatbot-class/server.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
